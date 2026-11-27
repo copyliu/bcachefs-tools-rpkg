@@ -44,7 +44,7 @@ Source2:        https://git.kernel.org/pub/scm/docs/kernel/pgpkeys.git/plain/key
 Patch1001:      bcachefs-tools-no-make-rust.patch
 ## Ensure that if DKMS is used, it always builds the module locally
 Patch1002:      bcachefs-tools-no-prebuilt-dkms.patch
-
+Patch1003:      bcachefs-tools-bvec_iter-bi_offset.patch
 BuildRequires:  findutils
 BuildRequires:  gcc
 BuildRequires:  git-core
