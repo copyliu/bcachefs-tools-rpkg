@@ -116,6 +116,9 @@ check, modify and correct any inconsistencies in the bcachefs filesystem.
 %{_sbindir}/mount.fuse.bcachefs
 %{_sbindir}/fsck.fuse.bcachefs
 %{_sbindir}/mkfs.fuse.bcachefs
+%{_sbindir}/mount.fuseblk.bcachefs
+%{_sbindir}/fsck.fuseblk.bcachefs
+%{_sbindir}/mkfs.fuseblk.bcachefs
 
 %if %{with dkms}
 %dnl ----------------------------------------------------------------------------
