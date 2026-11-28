@@ -36,6 +36,11 @@ Source1:        https://evilpiepirate.org/%{name}/%{name}-vendored-%{version}.ta
 Source2:        https://git.kernel.org/pub/scm/docs/kernel/pgpkeys.git/plain/keys/13AB336D8DCA6E76.asc
 
 # Upstream patches
+## Drop task_euid(): Linux 7.3 removed it from the kernel, so the vendored
+## Rust helpers fail to build there when the kernel is built with CONFIG_RUST=n
+## (upstream commit 6026850cb3162ec518f84515023c00f532d439fb; drop this patch
+## once the package moves to a release that contains it)
+Patch1004:      bcachefs-tools-drop-task-euid.patch
 
 # Upstreamable patches
 
@@ -217,6 +222,15 @@ rm -rfv %{buildroot}/%{_datadir}/initramfs-tools
 %if ! %{with dkms}
 # Purge dkms files
 rm -rf %{buildroot}%{_usrsrc}
+%endif
+
+%if %{with dkms}
+# Force the vendored kernel Rust stack for DKMS module builds. Kernels that
+# dropped kernel::workqueue::system_unbound() otherwise fail on the Rust part
+# of the module (koverstreet/bcachefs-tools#1248); this is a 1.39.x workaround,
+# 1.40 carries the real fix. install_dkms only writes BCACHEFS_DKMS_FORWARD
+# variables into build.vars, so add this one explicitly.
+echo 'BCACHEFS_RUST_VENDOR := 1' >> %{buildroot}%{_usrsrc}/bcachefs-%{version}/build.vars
 %endif
 
 

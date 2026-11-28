@@ -1,0 +1,49 @@
+From 6026850cb3162ec518f84515023c00f532d439fb Mon Sep 17 00:00:00 2001
+From: Kent Overstreet <kent.overstreet@linux.dev>
+Date: Wed, 7 Oct 2026 08:19:51 -0500
+Subject: [PATCH] fixup! rust: vendor the kernel Rust support tree
+
+Drop task_euid(), as upstream 15c1f1797971 ("cred: delete task_euid()")
+did: 7.3 removed it, so the vendored helpers failed to build on 7.3
+kernels with CONFIG_RUST=n. Nothing here uses Task::euid().
+
+Co-Authored-By: Proof of Concept <poc@bcachefs.org>
+---
+ fs/vendor/kernel-rust/helpers/task.c | 5 -----
+ fs/vendor/kernel-rust/kernel/task.rs | 7 -------
+ 2 files changed, 12 deletions(-)
+
+diff --git a/fs/vendor/kernel-rust/helpers/task.c b/fs/vendor/kernel-rust/helpers/task.c
+index c0e1a06ede..b46b1433a6 100644
+--- a/fs/vendor/kernel-rust/helpers/task.c
++++ b/fs/vendor/kernel-rust/helpers/task.c
+@@ -28,11 +28,6 @@ __rust_helper kuid_t rust_helper_task_uid(struct task_struct *task)
+ 	return task_uid(task);
+ }
+ 
+-__rust_helper kuid_t rust_helper_task_euid(struct task_struct *task)
+-{
+-	return task_euid(task);
+-}
+-
+ #ifndef CONFIG_USER_NS
+ __rust_helper uid_t rust_helper_from_kuid(struct user_namespace *to, kuid_t uid)
+ {
+diff --git a/fs/vendor/kernel-rust/kernel/task.rs b/fs/vendor/kernel-rust/kernel/task.rs
+index 38273f4eed..a74575fac9 100644
+--- a/fs/vendor/kernel-rust/kernel/task.rs
++++ b/fs/vendor/kernel-rust/kernel/task.rs
+@@ -217,13 +217,6 @@ impl Task {
+         Kuid::from_raw(unsafe { bindings::task_uid(self.as_ptr()) })
+     }
+ 
+-    /// Returns the effective UID of the given task.
+-    #[inline]
+-    pub fn euid(&self) -> Kuid {
+-        // SAFETY: It's always safe to call `task_euid` on a valid task.
+-        Kuid::from_raw(unsafe { bindings::task_euid(self.as_ptr()) })
+-    }
+-
+     /// Determines whether the given task has pending signals.
+     #[inline]
+     pub fn signal_pending(&self) -> bool {
