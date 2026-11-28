@@ -185,6 +185,19 @@ cd ../
 %build
 %make_build %{make_opts}
 %cargo_prep %{?with_rust_vendorized:-v vendor}
+%if %{with rust_vendorized}
+# cargo_prep recreates .cargo/config.toml with only a crates.io -> vendor
+# mapping, which drops the git source replacement that the upstream vendored
+# tarball carries for its forked dependencies. Without this entry cargo ignores
+# vendor/fuser, tries to fetch the git remote, and fails because cargo_prep
+# also sets [net] offline = true.
+cat >> .cargo/config.toml << EOF
+[source."git+https://github.com/koverstreet/fuser?branch=destroy-before-reply"]
+git = "https://github.com/koverstreet/fuser"
+branch = "destroy-before-reply"
+replace-with = "vendored-sources"
+EOF
+%endif
 %cargo_build
 %{cargo_license_summary}
 %{cargo_license} > LICENSE.rust-deps
