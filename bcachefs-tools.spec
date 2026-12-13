@@ -64,6 +64,8 @@ BuildRequires:  pkgconfig(udev)
 BuildRequires:  pkgconfig(uuid)
 BuildRequires:  pkgconfig(zlib)
 BuildRequires:  systemd-rpm-macros
+# provides dracut.pc, so the bcachefs dracut module gets built and installed
+BuildRequires:  dracut
 
 BuildRequires:  bindgen-cli
 BuildRequires:  cargo-rpm-macros >= 25
@@ -112,6 +114,7 @@ check, modify and correct any inconsistencies in the bcachefs filesystem.
 %{_unitdir}/bcachefs-wait-devices@.service
 %{_systemdgeneratordir}/bcachefs-mount-generator
 %{bash_completions_dir}/bcachefs
+%{_prefix}/lib/dracut/modules.d/90bcachefs
 %{_sbindir}/mount.fuse.bcachefs
 %{_sbindir}/fsck.fuse.bcachefs
 %{_sbindir}/mkfs.fuse.bcachefs
