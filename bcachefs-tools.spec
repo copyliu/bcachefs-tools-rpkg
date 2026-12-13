@@ -35,12 +35,6 @@ Source0:        https://evilpiepirate.org/%{name}/%{name}-vendored-%{version}.ta
 Source1:        https://evilpiepirate.org/%{name}/%{name}-vendored-%{version}.tar.sign
 Source2:        https://git.kernel.org/pub/scm/docs/kernel/pgpkeys.git/plain/keys/13AB336D8DCA6E76.asc
 
-# Upstream patches
-## Drop task_euid(): Linux 7.3 removed it from the kernel, so the vendored
-## Rust helpers fail to build there when the kernel is built with CONFIG_RUST=n
-## (upstream commit 6026850cb3162ec518f84515023c00f532d439fb; drop this patch
-## once the package moves to a release that contains it)
-Patch1004:      bcachefs-tools-drop-task-euid.patch
 
 # Upstreamable patches
 
@@ -49,7 +43,6 @@ Patch1004:      bcachefs-tools-drop-task-euid.patch
 Patch1001:      bcachefs-tools-no-make-rust.patch
 ## Ensure that if DKMS is used, it always builds the module locally
 Patch1002:      bcachefs-tools-no-prebuilt-dkms.patch
-Patch1003:      bcachefs-tools-bvec_iter-bi_offset.patch
 BuildRequires:  findutils
 BuildRequires:  gcc
 BuildRequires:  git-core
