@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Copy Liu <copyliu@gmail.com>
+Date: Sun, 13 Dec 2026 18:00:00 +0800
+Subject: [PATCH] Makefile: Do not run Rust builds
+
+The Fedora build drives cargo through the cargo-rpm-macros (%cargo_prep +
+%cargo_build) so the Rust parts get the distro profile, rustflags and
+vendored sources. Let the Makefile skip its own cargo invocation and only
+build the C side here.
+
+Upstream 1.40 replaced the CARGO_BUILD variable with a literal
+"cargo build --release" on a force target.
+---
+ Makefile | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/Makefile b/Makefile
+--- a/Makefile
++++ b/Makefile
+@@ -162,7 +162,7 @@
+ # build, sources at mtime 1 in the nix store) was taken as built, and the
+ # dummy installed.
+ bcachefs: force
+-	$(Q)$(CARGO) build --release
++	@echo "    [RUST]   Skipped"
+ 
+ # The cargo test suite, as the nix check runs it (crane-build.nix).
+ .PHONY: check
+-- 
+2.47.3
+

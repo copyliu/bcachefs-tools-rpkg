@@ -39,12 +39,15 @@ Source2:        https://git.kernel.org/pub/scm/docs/kernel/pgpkeys.git/plain/key
 # Upstreamable patches
 
 # Fedora-specific patches
+## Ensure that the makefile doesn't run rust itself, so we can build with our flags properly
+Patch1001:      bcachefs-tools-no-make-rust.patch
 ## Ensure that if DKMS is used, it always builds the module locally
-Patch1001:      bcachefs-tools-no-prebuilt-dkms.patch
+Patch1002:      bcachefs-tools-no-prebuilt-dkms.patch
 BuildRequires:  findutils
 BuildRequires:  gcc
 BuildRequires:  git-core
 BuildRequires:  gnupg2
+BuildRequires:  jq
 BuildRequires:  make
 BuildRequires:  libaio-devel
 BuildRequires:  libattr-devel
@@ -182,20 +185,21 @@ cd ../
 
 
 %build
+%if %{with rust_vendorized}
+# The vendored tarball ships a complete .cargo/config.toml, including the
+# [source."git+..."] replacements for the forked dependencies. %cargo_prep
+# rewrites that file from scratch, so keep a copy first.
+cp -a .cargo/config.toml .cargo/config.toml.upstream
+%endif
 %make_build %{make_opts}
 %cargo_prep %{?with_rust_vendorized:-v vendor}
 %if %{with rust_vendorized}
-# cargo_prep recreates .cargo/config.toml with only a crates.io -> vendor
-# mapping, which drops the git source replacement that the upstream vendored
-# tarball carries for its forked dependencies. Without this entry cargo ignores
-# vendor/fuser, tries to fetch the git remote, and fails because cargo_prep
-# also sets [net] offline = true.
-cat >> .cargo/config.toml << EOF
-[source."git+https://github.com/koverstreet/fuser?branch=destroy-before-reply"]
-git = "https://github.com/koverstreet/fuser"
-branch = "destroy-before-reply"
-replace-with = "vendored-sources"
-EOF
+# %cargo_prep only maps crates.io to vendor/. Re-add every git source
+# replacement from the upstream config (ferrilab, fuser, g2p, nestify,
+# pin-init), otherwise cargo tries to fetch them and [net] offline = true
+# turns that into a build failure.
+awk '/^\[/{p=($0 ~ /^\[source\."git\+/)} p' .cargo/config.toml.upstream >> .cargo/config.toml
+rm -f .cargo/config.toml.upstream
 %endif
 %cargo_build
 %{cargo_license_summary}
@@ -213,15 +217,6 @@ rm -rfv %{buildroot}/%{_datadir}/initramfs-tools
 %if ! %{with dkms}
 # Purge dkms files
 rm -rf %{buildroot}%{_usrsrc}
-%endif
-
-%if %{with dkms}
-# Force the vendored kernel Rust stack for DKMS module builds. Kernels that
-# dropped kernel::workqueue::system_unbound() otherwise fail on the Rust part
-# of the module (koverstreet/bcachefs-tools#1248); this is a 1.39.x workaround,
-# 1.40 carries the real fix. install_dkms only writes BCACHEFS_DKMS_FORWARD
-# variables into build.vars, so add this one explicitly.
-echo 'BCACHEFS_RUST_VENDOR := 1' >> %{buildroot}%{_usrsrc}/bcachefs-%{version}/build.vars
 %endif
 
 
