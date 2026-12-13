@@ -187,14 +187,14 @@ cd ../
 %build
 %if %{with rust_vendorized}
 # The vendored tarball ships a complete .cargo/config.toml, including the
-# [source."git+..."] replacements for the forked dependencies. %cargo_prep
+# [source."git+..."] replacements for the forked dependencies. cargo_prep
 # rewrites that file from scratch, so keep a copy first.
 cp -a .cargo/config.toml .cargo/config.toml.upstream
 %endif
 %make_build %{make_opts}
 %cargo_prep %{?with_rust_vendorized:-v vendor}
 %if %{with rust_vendorized}
-# %cargo_prep only maps crates.io to vendor/. Re-add every git source
+# cargo_prep only maps crates.io to vendor/. Re-add every git source
 # replacement from the upstream config (ferrilab, fuser, g2p, nestify,
 # pin-init), otherwise cargo tries to fetch them and [net] offline = true
 # turns that into a build failure.
