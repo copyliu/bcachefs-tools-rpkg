@@ -188,8 +188,9 @@ cd ../
 %if %{with rust_vendorized}
 # The vendored tarball ships a complete .cargo/config.toml, including the
 # [source."git+..."] replacements for the forked dependencies. cargo_prep
-# rewrites that file from scratch, so keep a copy first.
-cp -a .cargo/config.toml .cargo/config.toml.upstream
+# rewrites that file from scratch, so keep a copy first - outside .cargo/,
+# which cargo_prep deletes as a whole.
+cp -a .cargo/config.toml cargo-config.upstream.toml
 %endif
 %make_build %{make_opts}
 %cargo_prep %{?with_rust_vendorized:-v vendor}
@@ -198,8 +199,8 @@ cp -a .cargo/config.toml .cargo/config.toml.upstream
 # replacement from the upstream config (ferrilab, fuser, g2p, nestify,
 # pin-init), otherwise cargo tries to fetch them and [net] offline = true
 # turns that into a build failure.
-awk '/^\[/{p=($0 ~ /^\[source\."git\+/)} p' .cargo/config.toml.upstream >> .cargo/config.toml
-rm -f .cargo/config.toml.upstream
+awk '/^\[/{p=($0 ~ /^\[source\."git\+/)} p' cargo-config.upstream.toml >> .cargo/config.toml
+rm -f cargo-config.upstream.toml
 %endif
 %cargo_build
 %{cargo_license_summary}
