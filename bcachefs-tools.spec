@@ -39,10 +39,8 @@ Source2:        https://git.kernel.org/pub/scm/docs/kernel/pgpkeys.git/plain/key
 # Upstreamable patches
 
 # Fedora-specific patches
-## Ensure that the makefile doesn't run rust itself, so we can build with our flags properly
-Patch1001:      bcachefs-tools-no-make-rust.patch
 ## Ensure that if DKMS is used, it always builds the module locally
-Patch1002:      bcachefs-tools-no-prebuilt-dkms.patch
+Patch1001:      bcachefs-tools-no-prebuilt-dkms.patch
 BuildRequires:  findutils
 BuildRequires:  gcc
 BuildRequires:  git-core
