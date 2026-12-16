@@ -13,7 +13,7 @@
 
 Name:           bcachefs-tools
 Version:        1.40.2
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Userspace tools for bcachefs
 
 # --- rust ---
