@@ -12,8 +12,8 @@
 %global make_opts VERSION="%{version}" BUILD_VERBOSE=1 PREFIX=%{_prefix} ROOT_SBINDIR=%{_sbindir}
 
 Name:           bcachefs-tools
-Version:        1.40.1
-Release:        2%{?dist}
+Version:        1.40.2
+Release:        1%{?dist}
 Summary:        Userspace tools for bcachefs
 
 # --- rust ---
