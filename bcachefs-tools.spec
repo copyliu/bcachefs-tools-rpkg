@@ -223,6 +223,38 @@ rm -rfv %{buildroot}/%{_datadir}/initramfs-tools
 rm -rf %{buildroot}%{_usrsrc}
 %endif
 
+%if %{with dkms}
+# The cargo-vendor tree must carry checksums that match the files as packaged:
+#  * cargo's vendoring wrote a self-referential ".cargo-checksum.json" entry
+#    (holding the pre-rewrite hash), which cargo rejects when the DKMS module
+#    is built;
+#  * the rpm shebang fixups rewrote #!/usr/bin/env bash in the vendored
+#    scripts, invalidating their recorded hashes too.
+# Recompute every files entry from what is actually in the buildroot.
+python3 - %{buildroot}%{_usrsrc}/bcachefs-%{version}/src/fs/cargo-vendor <<'PYEOF'
+import hashlib, json, os, sys
+
+root = sys.argv[1]
+for crate in os.listdir(root):
+    ck = os.path.join(root, crate, ".cargo-checksum.json")
+    if not os.path.isfile(ck):
+        continue
+    with open(ck) as f:
+        data = json.load(f)
+    files = {}
+    for rel in data.get("files", {}):
+        if rel == ".cargo-checksum.json":
+            continue
+        p = os.path.join(root, crate, rel)
+        if os.path.isfile(p):
+            with open(p, "rb") as f:
+                files[rel] = hashlib.sha256(f.read()).hexdigest()
+    data["files"] = files
+    with open(ck, "w") as f:
+        json.dump(data, f, separators=(",", ":"))
+PYEOF
+%endif
+
 
 %changelog
 * Sun Aug 30 2026 Neal Gompa <ngompa@fedoraproject.org> - 1.39.3-1
